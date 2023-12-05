@@ -21,11 +21,18 @@ The actual configuration can be modified (or a new one can be generated) using a
 
 The default export of the JavaScript configuration file must be a function. The function receives the current configuration object as a parameter, it must return the modified (or new) configuration object.
 
+```js
+export default function(config) {
+  // modify or create config
+  return config
+}
+```
+
 The standard logging methods of the console object can be used for logging. These log entries are added to the k6 log.
 
 ### Helpers
 
-The helper functions can be found in the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file. For use. Copy the contents of this file to the end of your JavaScript configuration file.
+The helper functions can be found in the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file. Copy the contents of this file to the end of your JavaScript configuration file.
 
 **TabBuilder**
 
@@ -45,6 +52,31 @@ export default function(config) {
 }
 ```
 
+Using the helper, you can create any number of tabs, sections and panels:
+
+```js
+export default function(config) {
+  let tab = new TabBuilder(config)
+
+  tab("Custom Tab 1", ({ section }) => {
+    section("My Section 1", ({ panel }) => {
+      // ...
+    })
+
+    section("My Section 2", ({ panel }) => {
+      // ...
+    })
+  })
+
+  tab("Custom Tab2", ({ section }) => {
+    // ...
+  })
+
+  return config
+}
+```
+
+A more detailed description of the helpers can be found in the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file.
 
 ## Example
 
