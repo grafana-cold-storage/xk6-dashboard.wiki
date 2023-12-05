@@ -1,4 +1,6 @@
-function customize(config, { tab }) {
+export default function (config) {
+  const tab = new TabBuilder(config);
+
   tab("Custom", ({ section }) => {
     section("Sample Section", ({ panel }) => {
       panel("Sample Panel", ({ panel, serie }) => {
@@ -11,25 +13,22 @@ function customize(config, { tab }) {
       });
     });
   });
-}
-
-// --- Helpers ---
-
-export default function (config) {
-  const builder = new Builder(config);
-
-  customize(config, { tab: (...args) => builder.tab(...args) });
 
   return config;
 }
 
-class Builder {
+/**
+ * The TabBuilder class implements a helper function to create a dashboard tab.
+ */
+class TabBuilder extends Function {
   constructor(config) {
+    super();
     this.config = config;
+    return new Proxy(this, { apply: (target, _, args) => target._tab(...args) });
   }
 
-  tab(...args) {
-    const [title, summary, self, fn] = getargs(args, { sections: [] });
+  _tab(...args) {
+    const [title, summary, self, fn] = this._getargs(args, { sections: [] });
 
     self.title = title;
     self.summary = summary;
@@ -38,15 +37,15 @@ class Builder {
 
     this.currentTab = self;
 
-    fn({ tab: self, section: (...args) => this.section(...args) });
+    fn({ tab: self, section: (...args) => this._section(...args) });
 
     this.config.tabs.push(self);
 
     delete this.currentTab;
   }
 
-  section(...args) {
-    const [title, summary, self, fn] = getargs(args, { panels: [] });
+  _section(...args) {
+    const [title, summary, self, fn] = this._getargs(args, { panels: [] });
 
     self.title = title;
     self.summary = summary;
@@ -55,15 +54,15 @@ class Builder {
 
     this.currentSection = self;
 
-    fn({ section: self, panel: (...args) => this.panel(...args) });
+    fn({ section: self, panel: (...args) => this._panel(...args) });
 
     this.currentTab.sections.push(self);
 
     delete this.currentSection;
   }
 
-  panel(...args) {
-    const [title, kind, self, fn] = getargs(args, { series: [] });
+  _panel(...args) {
+    const [title, kind, self, fn] = this._getargs(args, { series: [] });
 
     self.title = title;
 
@@ -73,7 +72,7 @@ class Builder {
 
     this.currentPanel = self;
 
-    fn({ panel: self, serie: (...args) => this.serie(...args) });
+    fn({ panel: self, serie: (...args) => this._serie(...args) });
 
     if (!self.kind) self.kind = "chart";
 
@@ -82,8 +81,8 @@ class Builder {
     delete this.currentPanel;
   }
 
-  serie(...args) {
-    const [query, legend, self] = getargs(args, {});
+  _serie(...args) {
+    const [query, legend, self] = this._getargs(args, {});
 
     self.query = query;
     self.legend = legend;
@@ -92,16 +91,16 @@ class Builder {
 
     this.currentPanel.series.push(self);
   }
-}
 
-function getargs(args, obj) {
-  const ret = [];
-  let idx = 0;
+  _getargs(args, obj) {
+    const ret = [];
+    let idx = 0;
 
-  ret.push(typeof args[idx] == "string" ? args[idx++] : undefined);
-  ret.push(typeof args[idx] == "string" ? args[idx++] : undefined);
-  ret.push(typeof args[idx] == "object" ? Object.assign(obj, args[idx++]) : obj);
-  ret.push(typeof args[idx] == "function" ? args[idx++] : () => {});
+    ret.push(typeof args[idx] == "string" ? args[idx++] : undefined);
+    ret.push(typeof args[idx] == "string" ? args[idx++] : undefined);
+    ret.push(typeof args[idx] == "object" ? Object.assign(obj, args[idx++]) : obj);
+    ret.push(typeof args[idx] == "function" ? args[idx++] : () => {});
 
-  return ret;
+    return ret;
+  }
 }
