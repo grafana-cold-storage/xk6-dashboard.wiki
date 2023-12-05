@@ -34,7 +34,7 @@ The standard logging methods of the console object can be used for logging. Thes
 
 The helper functions can be found in the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file. Copy the contents of this file to the end of your JavaScript configuration file.
 
-**TabBuilder**
+#### TabBuilder
 
 You can use the TabBuilder helper function to create a new tab:
 
@@ -76,7 +76,13 @@ export default function(config) {
 }
 ```
 
-A more detailed description of the helpers can be found in the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file.
+##### tab
+
+##### section
+
+##### panel
+
+##### serie
 
 ## Example
 
