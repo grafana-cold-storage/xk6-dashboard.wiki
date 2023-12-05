@@ -1,2 +1,2 @@
 # Home
-# [Releases](releases)
+# [Releases](releases/)
