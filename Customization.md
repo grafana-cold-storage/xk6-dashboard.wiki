@@ -5,6 +5,37 @@ The long-term goal is to eliminate the need for customization. Many features hav
 > [!Warning]
 > The customization of the configuration is not an official dashboard feature, use at your own risk. It is possible that the customization changes in a way that is not backward compatible.
 
+## Example
+
+The example below defines a tab named `Custom`, inside it a collapsible section named `Sample Section`, inside it a panel named `Sample Panel`. The panel is full width and displays three metrics.
+
+To try it out, download the [.dashboard.js](.dashboard.js) file and copy it to your current directory. It takes effect during the next k6 run.
+
+```js
+export default function (config) {
+  const tab = new TabBuilder(config);
+
+  tab("Custom", ({ section }) => {
+    section("Sample Section", ({ panel }) => {
+      panel("Sample Panel", ({ panel, serie }) => {
+        panel.summary = "Example full width panel";
+        panel.fullWidth = true;
+
+        serie("http_reqs[?!tags && rate]", "Request Rate");
+        serie("http_req_duration[?!tags && p95]", "Request Duration p(95)");
+        serie("http_req_failed[?!tags && rate ]", "Request Failed");
+      });
+    });
+  });
+
+  return config;
+}
+
+// The helper code follows, which is not displayed for readability.
+```
+
+The full example can be downloaded from the [.dashboard.js](.dashboard.js) file. Dashboard customization helpers can be downloaded from the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file.
+
 ## Configuration
 
 The dashboard configuration is a JSON object. The default configuration can be found [here](https://raw.githubusercontent.com/grafana/xk6-dashboard/master/dashboard/assets/packages/config/dist/config.json). Since this is the internal configuration of the dashboard, it is not intended to be documented for the user. It can change at any time during a refactor.
@@ -76,42 +107,46 @@ export default function(config) {
 }
 ```
 
-##### tab
+The constructor of the `TabBuilder` class expects the `config` object as a parameter. After instantiation, we get a callable function object. This function can have the following optional parameters (by type):
+
+- `String` is the title of the tab
+- `String` summary of the tab
+- `Object` properties of the tab
+- `function({tab, section)}` to define the contents of the tab. Including:
+   - `tab` is the tab object currently being defined
+   - `section` is a function used to define sections
+
 
 ##### section
 
+The section is defined using a function, which can have the following optional parameters (by type):
+
+- `String` is the title of the section. If it is missing, the section will not be collapsible.
+- `String` summary of the section
+- `Object` properties of the section
+- `function({section, panel)}` to define the contents of the section. Including:
+   - `section` is the section object currently being defined
+   - `panel` is a function used to define panels
+
 ##### panel
+
+The panel is defined using a function, which can have the following optional parameters (according to type):
+
+- `String` is the title of the panel
+- `String` the panel type (`chart` or `stat`, default: `chart`)
+- `Object` properties of the panel
+- `function({panel, serie)}` to define the contents of the panel. Including:
+   - `panel` is the panel object currently being defined
+   - `serie` is a function used to define data series
 
 ##### serie
 
-## Example
+The data serie is defined using a function, which can have the following optional parameters (according to type):
 
-The example below defines a tab named `Custom`, inside it a collapsible section named `Sample Section`, inside it a panel named  ̇`Sample Panel`. The panel is full width and displays three metrics.
+- `String` is the query required to select the data serie
+- `String` is the legend of the data serie
+- `Object` properties of the data serie
 
-To try it out, download the [.dashboard.js](.dashboard.js) file and copy it to your current directory. It takes effect during the next k6 run.
+A [JMESPath](https://jmespath.org/) format query is used to select the data series. The query runs on an object that has array type properties with the same name as the metrics. Each array element is an object that has additional properties in addition to the time series data. Based on these additional properties, the data series can be selected with a query. For example, bool properties corresponding to the aggregate type: `counter`,`gauge`,`rate`,`avg`,`min`,`max`,`p90`,`p95`,`p99`, etc.
 
-```js
-export default function (config) {
-  const tab = new TabBuilder(config);
-
-  tab("Custom", ({ section }) => {
-    section("Sample Section", ({ panel }) => {
-      panel("Sample Panel", ({ panel, serie }) => {
-        panel.summary = "Example full width panel";
-        panel.fullWidth = true;
-
-        serie("http_reqs[?!tags && rate]", "Request Rate");
-        serie("http_req_duration[?!tags && p95]", "Request Duration p(95)");
-        serie("http_req_failed[?!tags && rate ]", "Request Failed");
-      });
-    });
-  });
-
-  return config;
-}
-
-// The helper code follows, which is not displayed for readability.
-```
-
-The full example can be downloaded from the [.dashboard.js](.dashboard.js) file. Dashboard customization helpers can be downloaded from the [dot-dashboard-helpers.js](dot-dashboard-helpers.js) file.
 
