@@ -1,5 +1,8 @@
 *This page is about configuration customization.*
 
+> [!Important]
+> As of v0.7.5, the configuration cannot be customized from JavaScript code.
+
 The long-term goal is to eliminate the need for customization. Many features have already been created that partially make customization unnecessary (foldable sections, gRPC, browser, WebSockets charts). Until the development reaches this long-term goal, it is possible to customize the dashboard configuration.
 
 > [!Warning]
